@@ -1,0 +1,120 @@
+@extends('layouts.app')
+
+@section('title', 'Uang Keluar')
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Uang Keluar (Pengeluaran Harian)</h1>
+        <p class="page-desc">Pencatatan biaya operasional harian seperti sb, rtech, listrik, belanja bunga/bahan florist, dan bahan cetak.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card stat-danger">
+        <div class="stat-label">
+            <span>Pengeluaran Hari Ini</span>
+            <span class="stat-dot"></span>
+        </div>
+        <div class="stat-value">Rp {{ number_format($todayTotal, 0, ',', '.') }}</div>
+        <div class="stat-sub tabular">{{ today()->format('d/m/Y') }}</div>
+    </div>
+    <div class="stat-card stat-primary">
+        <div class="stat-label">
+            <span>Total Sesuai Filter</span>
+            <span class="stat-dot"></span>
+        </div>
+        <div class="stat-value">Rp {{ number_format($filteredTotal, 0, ',', '.') }}</div>
+        <div class="stat-sub">Akumulasi data ditampilkan</div>
+    </div>
+    <div class="stat-card stat-accent">
+        <div class="stat-label">
+            <span>Total Semua Uang Keluar</span>
+            <span class="stat-dot"></span>
+        </div>
+        <div class="stat-value">Rp {{ number_format($allTimeTotal, 0, ',', '.') }}</div>
+        <div class="stat-sub">Akumulasi keseluruhan</div>
+    </div>
+</div>
+
+<div class="builder-layout" style="grid-template-columns: 0.85fr 1.15fr;">
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Catat Pengeluaran Baru</h2>
+        </div>
+        <form action="{{ route('expenses.store') }}" method="POST" class="card-pad" style="display:flex;flex-direction:column;gap:14px;">
+            @csrf
+            <div class="form-group">
+                <label class="form-label" for="expense_date">Tanggal *</label>
+                <input type="date" name="expense_date" id="expense_date" class="form-control tabular" value="{{ old('expense_date', today()->format('Y-m-d')) }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="description">Keterangan Pengeluaran *</label>
+                <input type="text" name="description" id="description" class="form-control" value="{{ old('description') }}" placeholder="Contoh: Belanja bahan bunga, sb, rtech, listrik" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="amount">Nominal (Rp) *</label>
+                <input type="number" name="amount" id="amount" class="form-control tabular" min="1" value="{{ old('amount') }}" placeholder="50000" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Pengeluaran</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <form action="{{ route('expenses.index') }}" method="GET" class="flex flex-wrap items-center gap-2" style="width:100%;">
+                <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" style="max-width:190px;" placeholder="Cari keterangan...">
+                <input type="date" name="date_from" value="{{ $dateFrom }}" class="form-control form-control-sm" style="max-width:150px;">
+                <input type="date" name="date_to" value="{{ $dateTo }}" class="form-control form-control-sm" style="max-width:150px;">
+                <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+                @if($search || $dateFrom || $dateTo)
+                    <a href="{{ route('expenses.index') }}" class="btn btn-outline btn-sm">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        @if($expenses->isEmpty())
+            <div class="empty-state">
+                <h3>Belum ada catatan uang keluar</h3>
+                <p>Seluruh pengeluaran operasional dimulai dari Rp 0.</p>
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Keterangan</th>
+                            <th>Petugas</th>
+                            <th class="text-right">Nominal</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($expenses as $expense)
+                            <tr>
+                                <td class="tabular" style="white-space:nowrap;">{{ $expense->expense_date->format('d/m/Y') }}</td>
+                                <td>{{ $expense->description }}</td>
+                                <td class="text-muted">{{ $expense->creator?->name ?? '-' }}</td>
+                                <td class="text-right fw-600 text-danger tabular" style="white-space:nowrap;">Rp {{ number_format($expense->amount, 0, ',', '.') }}</td>
+                                <td class="text-right">
+                                    @if(auth()->user()->isAdmin() || $expense->created_by === auth()->id())
+                                        <form action="{{ route('expenses.destroy', $expense) }}" method="POST" onsubmit="return confirm('Hapus catatan pengeluaran ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-soft-danger btn-xs">Hapus</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @if($expenses->hasPages())
+                <div class="pagination-wrap">{{ $expenses->links() }}</div>
+            @endif
+        @endif
+    </div>
+</div>
+@endsection

@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS `order_items` (
   `is_express` tinyint(1) NOT NULL DEFAULT '0',
   `express_duration_label` varchar(255) DEFAULT NULL,
   `price_per_m2_applied` bigint unsigned DEFAULT NULL,
+  `is_price_overridden` tinyint(1) NOT NULL DEFAULT '0',
   `actual_length_cm` decimal(10,2) DEFAULT NULL,
   `actual_width_cm` decimal(10,2) DEFAULT NULL,
   `billed_length_cm` int unsigned DEFAULT NULL,
@@ -169,6 +170,24 @@ CREATE TABLE IF NOT EXISTS `order_items` (
   KEY `order_items_order_id_foreign` (`order_id`),
   KEY `order_items_item_type_index` (`item_type`),
   CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `order_payments` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_id` bigint unsigned NOT NULL,
+  `payment_date` date NOT NULL,
+  `amount` bigint unsigned NOT NULL,
+  `payment_method` enum('Tunai','Transfer') NOT NULL DEFAULT 'Tunai',
+  `note` varchar(255) DEFAULT NULL,
+  `received_by` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `order_payments_order_id_foreign` (`order_id`),
+  KEY `order_payments_received_by_foreign` (`received_by`),
+  KEY `order_payments_payment_date_payment_method_index` (`payment_date`,`payment_method`),
+  CONSTRAINT `order_payments_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `order_payments_received_by_foreign` FOREIGN KEY (`received_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `expenses` (
@@ -210,7 +229,9 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_29_000003_create_orders_table', 1),
 ('2026_12_29_000004_create_order_items_table', 1),
 ('2026_12_29_000005_create_expenses_table', 1),
-('2026_12_29_000006_create_daily_cashes_table', 1);
+('2026_12_29_000006_create_daily_cashes_table', 1),
+('2026_12_30_000001_create_order_payments_table', 2),
+('2026_12_30_000002_add_is_price_overridden_to_order_items_table', 2);
 
 -- Data awal profil toko & tarif (catatan saldo Rp 0)
 INSERT INTO `store_settings` (`id`, `store_name`, `address`, `phone`, `banner_price_per_m2`, `express_1_2h_price`, `express_3_5h_price`, `express_6_12h_price`, `express_max_1d_price`, `design_fee`, `eyelet_fee`, `pocket_fee`, `remaining_cash_note`, `debt_note`, `created_at`, `updated_at`) VALUES

@@ -43,7 +43,7 @@
     <div class="stat-card">
         <div class="stat-label"><span>Pemasukan Tunai</span><span class="stat-dot"></span></div>
         <div class="stat-value text-success">Rp {{ number_format($summary['cash_income'], 0, ',', '.') }}</div>
-        <div class="stat-sub tabular">Transfer: Rp {{ number_format($summary['transfer_income'], 0, ',', '.') }}</div>
+        <div class="stat-sub tabular">Transfer: Rp {{ number_format($summary['transfer_income'], 0, ',', '.') }} · Riwayat pembayaran</div>
     </div>
     <div class="stat-card stat-accent">
         <div class="stat-label"><span>Piutang Pelanggan</span><span class="stat-dot"></span></div>
@@ -58,7 +58,12 @@
     <div class="stat-card">
         <div class="stat-label"><span>Saldo Khusus Pemilik</span><span class="stat-dot"></span></div>
         <div class="stat-value" style="font-size:16px;">Sisa: Rp {{ number_format($setting->remaining_cash_note, 0, ',', '.') }}</div>
-        <div class="stat-sub text-danger tabular"><strong>Hutang: Rp {{ number_format($setting->debt_note, 0, ',', '.') }}</strong></div>
+        <div class="stat-sub tabular">
+            <span class="text-danger"><strong>Hutang: Rp {{ number_format($setting->debt_note, 0, ',', '.') }}</strong></span>
+            @if(($summary['overridden_items_count'] ?? 0) > 0)
+                · <span style="color:var(--warning);font-weight:600;">{{ $summary['overridden_items_count'] }} item tarif khusus</span>
+            @endif
+        </div>
     </div>
 </div>
 

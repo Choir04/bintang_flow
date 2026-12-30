@@ -58,4 +58,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(DailyCash::class, 'updated_by');
     }
+
+    public function receivedPayments(): HasMany
+    {
+        return $this->hasMany(OrderPayment::class, 'received_by');
+    }
 }

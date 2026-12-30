@@ -53,6 +53,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(OrderPayment::class)->orderBy('payment_date')->orderBy('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -122,6 +127,7 @@ class Order extends Model
         $prefix = 'BF-' . date('Ymd', strtotime($date)) . '-';
         $last = static::query()
             ->where('invoice_number', 'like', $prefix . '%')
+            ->lockForUpdate()
             ->orderByDesc('invoice_number')
             ->value('invoice_number');
 

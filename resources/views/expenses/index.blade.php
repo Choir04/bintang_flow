@@ -99,7 +99,7 @@
                                 <td class="text-muted">{{ $expense->creator?->name ?? '-' }}</td>
                                 <td class="text-right fw-600 text-danger tabular" style="white-space:nowrap;">Rp {{ number_format($expense->amount, 0, ',', '.') }}</td>
                                 <td class="text-right">
-                                    @if(auth()->user()->isAdmin() || $expense->created_by === auth()->id())
+                                    @if(auth()->user()->isAdmin())
                                         <form action="{{ route('expenses.destroy', $expense) }}" method="POST" onsubmit="return confirm('Hapus catatan pengeluaran ini?');">
                                             @csrf
                                             @method('DELETE')

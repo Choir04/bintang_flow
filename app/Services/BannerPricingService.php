@@ -56,6 +56,7 @@ class BannerPricingService
      *     is_express: bool,
      *     express_duration_label: string|null,
      *     price_per_m2_applied: int,
+     *     is_price_overridden: bool,
      *     has_design: bool,
      *     has_eyelet: bool,
      *     pocket_count: int,
@@ -66,7 +67,7 @@ class BannerPricingService
      *     subtotal_amount: int,
      * }
      */
-    public function calculate(array $input, StoreSetting $setting): array
+    public function calculate(array $input, StoreSetting $setting, bool $allowPriceOverride = false): array
     {
         $actualLength = max(1.0, (float) ($input['actual_length_cm'] ?? 0));
         $actualWidth = max(1.0, (float) ($input['actual_width_cm'] ?? 0));
@@ -87,9 +88,13 @@ class BannerPricingService
         }
 
         $priceInput = $input['price_per_m2_applied'] ?? null;
-        $pricePerM2 = ($priceInput !== null && $priceInput !== '' && (int) $priceInput > 0)
-            ? (int) $priceInput
-            : $defaultPrice;
+        $pricePerM2 = $defaultPrice;
+        $isPriceOverridden = false;
+
+        if ($allowPriceOverride && $priceInput !== null && $priceInput !== '' && (int) $priceInput >= 0) {
+            $pricePerM2 = (int) $priceInput;
+            $isPriceOverridden = ($pricePerM2 !== $defaultPrice);
+        }
 
         $billedLength = $this->billedDimensionCm($actualLength);
         $billedWidth = $this->billedDimensionCm($actualWidth);
@@ -116,6 +121,7 @@ class BannerPricingService
             'is_express' => $isExpress,
             'express_duration_label' => $expressLabel,
             'price_per_m2_applied' => $pricePerM2,
+            'is_price_overridden' => $isPriceOverridden,
             'has_design' => $hasDesign,
             'has_eyelet' => $hasEyelet,
             'pocket_count' => $pocketCount,

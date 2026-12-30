@@ -71,9 +71,9 @@ class ExpenseController extends Controller
 
     public function destroy(Request $request, Expense $expense): RedirectResponse
     {
-        if (!$request->user()->isAdmin() && $expense->created_by !== $request->user()->id) {
+        if (!$request->user()->isAdmin()) {
             return back()->withErrors([
-                'expense' => 'Anda hanya dapat menghapus catatan pengeluaran yang Anda buat sendiri.',
+                'expense' => 'Hanya Owner / Admin yang dapat menghapus catatan pengeluaran.',
             ]);
         }
 

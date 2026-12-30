@@ -132,6 +132,9 @@
                                             @if($item->is_express)
                                                 <span class="badge badge-express" style="font-size:9.5px;">Exp</span>
                                             @endif
+                                            @if($item->is_price_overridden)
+                                                <span class="badge badge-dp" style="font-size:9.5px;" title="Tarif diubah manual oleh Admin">Tarif Khusus</span>
+                                            @endif
                                             <span class="fw-600">{{ $item->description }}</span>
                                             <div class="text-muted tabular" style="font-size:11.5px;">
                                                 {{ rtrim(rtrim(number_format($item->actual_length_cm, 1, ',', ''), '0'), ',') }}×{{ rtrim(rtrim(number_format($item->actual_width_cm, 1, ',', ''), '0'), ',') }} cm
@@ -155,7 +158,12 @@
                             <td class="text-right tabular" style="white-space:nowrap;">
                                 <div class="fw-700" style="font-size:13.5px;">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</div>
                                 <div class="text-muted" style="font-size:12px;">
-                                    Bayar: Rp {{ number_format($order->paid_amount, 0, ',', '.') }} · {{ $order->payment_method }}
+                                    Bayar: Rp {{ number_format($order->paid_amount, 0, ',', '.') }}
+                                    @if($order->payments->count() > 1)
+                                        · {{ $order->payments->count() }}× bayar
+                                    @else
+                                        · {{ $order->payment_method }}
+                                    @endif
                                 </div>
                                 @if($order->is_paid_off)
                                     <span class="badge badge-paid mt-1">Lunas</span>
@@ -209,7 +217,7 @@
                                         @if($waUrl = $order->whatsappUrl($setting))
                                             <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">WhatsApp</a>
                                         @endif
-                                        @if(!$order->is_paid_off || auth()->user()->isAdmin())
+                                        @if((int) $order->paid_amount === 0 || auth()->user()->isAdmin())
                                             <form action="{{ route('orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Hapus permanen nota {{ $order->invoice_number }}?');">
                                                 @csrf
                                                 @method('DELETE')

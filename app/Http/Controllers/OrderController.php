@@ -28,7 +28,7 @@ class OrderController extends Controller
         $dateTo = $request->query('date_to');
 
         $query = Order::query()
-            ->with(['items', 'creator'])
+            ->with(['items', 'payments', 'creator'])
             ->orderByDesc('has_express_item')
             ->orderByDesc('order_date')
             ->orderByDesc('id');
@@ -120,6 +120,7 @@ class OrderController extends Controller
         }
 
         $setting = StoreSetting::current();
+        $allowPriceOverride = $request->user()->isAdmin();
         $preparedItems = [];
         $grandTotal = 0;
         $hasExpress = false;
@@ -136,7 +137,7 @@ class OrderController extends Controller
                     ]);
                 }
 
-                $calc = $this->pricingService->calculate($item, $setting);
+                $calc = $this->pricingService->calculate($item, $setting, $allowPriceOverride);
                 $desc = trim((string) ($item['description'] ?? ''));
                 if ($desc === '') {
                     $label = $calc['is_express'] ? 'Banner Express' : 'Banner Reguler';
@@ -153,6 +154,7 @@ class OrderController extends Controller
                     'is_express' => $calc['is_express'],
                     'express_duration_label' => $calc['express_duration_label'],
                     'price_per_m2_applied' => $calc['price_per_m2_applied'],
+                    'is_price_overridden' => $calc['is_price_overridden'],
                     'actual_length_cm' => $calc['actual_length_cm'],
                     'actual_width_cm' => $calc['actual_width_cm'],
                     'billed_length_cm' => $calc['billed_length_cm'],
@@ -182,6 +184,7 @@ class OrderController extends Controller
                     'is_express' => false,
                     'express_duration_label' => null,
                     'price_per_m2_applied' => null,
+                    'is_price_overridden' => false,
                     'actual_length_cm' => null,
                     'actual_width_cm' => null,
                     'billed_length_cm' => null,
@@ -217,6 +220,16 @@ class OrderController extends Controller
 
             $order->items()->createMany($preparedItems);
 
+            if ($paidAmount > 0) {
+                $order->payments()->create([
+                    'payment_date' => $validated['order_date'],
+                    'amount' => $paidAmount,
+                    'payment_method' => $validated['payment_method'],
+                    'note' => $paidAmount >= $grandTotal ? 'Pembayaran Lunas Awal' : 'Pembayaran DP Awal',
+                    'received_by' => $request->user()->id,
+                ]);
+            }
+
             return $order;
         });
 
@@ -227,7 +240,7 @@ class OrderController extends Controller
 
     public function receipt(Order $order): View
     {
-        $order->load(['items', 'creator']);
+        $order->load(['items', 'payments.receiver', 'creator']);
         $setting = StoreSetting::current();
 
         return view('orders.receipt', [
@@ -239,7 +252,7 @@ class OrderController extends Controller
 
     public function downloadPdf(Order $order): Response
     {
-        $order->load(['items', 'creator']);
+        $order->load(['items', 'payments.receiver', 'creator']);
         $setting = StoreSetting::current();
 
         $logoDataUri = null;
@@ -292,21 +305,43 @@ class OrderController extends Controller
             'payment_method' => ['required', Rule::in(Order::PAYMENT_METHODS)],
         ]);
 
-        $newPaid = min((int) $order->total_amount, (int) $order->paid_amount + (int) $validated['amount']);
+        DB::transaction(function () use ($order, $validated, $request) {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $remaining = max(0, (int) $lockedOrder->total_amount - (int) $lockedOrder->paid_amount);
 
-        $order->update([
-            'paid_amount' => $newPaid,
-            'payment_method' => $validated['payment_method'],
-        ]);
+            if ($remaining <= 0) {
+                return;
+            }
+
+            $appliedAmount = min($remaining, (int) $validated['amount']);
+            $note = ($appliedAmount >= $remaining) ? 'Pelunasan' : 'Cicilan / Tambahan DP';
+
+            $lockedOrder->payments()->create([
+                'payment_date' => today()->format('Y-m-d'),
+                'amount' => $appliedAmount,
+                'payment_method' => $validated['payment_method'],
+                'note' => $note,
+                'received_by' => $request->user()->id,
+            ]);
+
+            $newPaid = (int) $lockedOrder->payments()->sum('amount');
+
+            $lockedOrder->update([
+                'paid_amount' => min((int) $lockedOrder->total_amount, $newPaid),
+                'payment_method' => $lockedOrder->payments()->count() === 1
+                    ? $validated['payment_method']
+                    : $lockedOrder->payment_method,
+            ]);
+        });
 
         return back()->with('status', "Pembayaran untuk {$order->invoice_number} berhasil dicatat.");
     }
 
     public function destroy(Request $request, Order $order): RedirectResponse
     {
-        if ($order->is_paid_off && !$request->user()->isAdmin()) {
+        if (((int) $order->paid_amount > 0 || $order->payments()->exists()) && !$request->user()->isAdmin()) {
             return back()->withErrors([
-                'order' => 'Transaksi yang sudah LUNAS hanya dapat dihapus oleh Owner / Admin.',
+                'order' => 'Transaksi yang sudah ada pembayaran (DP / Lunas) hanya dapat dihapus oleh Owner / Admin.',
             ]);
         }
 

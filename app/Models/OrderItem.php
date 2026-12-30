@@ -17,6 +17,7 @@ class OrderItem extends Model
         'is_express',
         'express_duration_label',
         'price_per_m2_applied',
+        'is_price_overridden',
         'actual_length_cm',
         'actual_width_cm',
         'billed_length_cm',
@@ -33,6 +34,7 @@ class OrderItem extends Model
         return [
             'is_express' => 'boolean',
             'price_per_m2_applied' => 'integer',
+            'is_price_overridden' => 'boolean',
             'actual_length_cm' => 'float',
             'actual_width_cm' => 'float',
             'billed_length_cm' => 'integer',

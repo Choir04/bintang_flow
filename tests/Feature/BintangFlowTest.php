@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Expense;
 use App\Models\Order;
+use App\Models\OrderPayment;
 use App\Models\StoreSetting;
 use App\Models\User;
 use App\Services\BannerPricingService;
@@ -163,5 +165,106 @@ class BintangFlowTest extends TestCase
         // Admin can delete paid-off order
         $this->actingAs($admin)->delete(route('orders.destroy', $order))->assertRedirect(route('orders.index'));
         $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+    }
+
+    public function test_anti_fraud_controls_payments_dp_lock_expense_lock_and_price_lock(): void
+    {
+        $this->seed();
+        $kasir = User::where('role', User::ROLE_KASIR_OPERATOR)->firstOrFail();
+        $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+
+        // 1. Kasir tries to tamper banner price_per_m2_applied from 20000 to 1000 -> MUST stay 20000
+        $items = [
+            [
+                'item_type' => 'banner',
+                'description' => 'Banner Uji Kunci Tarif',
+                'is_express' => false,
+                'price_per_m2_applied' => 1000, // tampered!
+                'actual_length_cm' => 100,
+                'actual_width_cm' => 100,
+                'quantity' => 1,
+                'has_design' => false,
+                'has_eyelet' => false,
+                'pocket_count' => 0,
+            ],
+        ];
+
+        $this->actingAs($kasir)->post(route('orders.store'), [
+            'order_date' => '2026-12-30',
+            'customer_name' => 'Pelanggan Uji',
+            'payment_method' => 'Tunai',
+            'paid_amount' => 10000, // DP Tunai
+            'work_status' => 'Proses Desain',
+            'items_json' => json_encode($items),
+        ]);
+
+        $order = Order::with('items', 'payments')->firstOrFail();
+        $banner = $order->items->first();
+        $this->assertSame(20000, $banner->price_per_m2_applied);
+        $this->assertFalse($banner->is_price_overridden);
+        $this->assertSame(20000, $order->total_amount);
+        $this->assertSame(10000, $order->paid_amount);
+
+        // 2. Kasir CANNOT delete an order that already has DP (paid_amount > 0)
+        $this->actingAs($kasir)->delete(route('orders.destroy', $order))->assertSessionHasErrors('order');
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+
+        // 3. Mixed payment: DP Rp 10.000 Tunai + Pelunasan Rp 10.000 Transfer -> logged separately
+        $this->actingAs($kasir)->post(route('orders.pay', $order), [
+            'amount' => 10000,
+            'payment_method' => 'Transfer',
+        ]);
+
+        $this->assertSame(2, OrderPayment::count());
+        $this->assertSame(10000, (int) OrderPayment::where('payment_method', 'Tunai')->sum('amount'));
+        $this->assertSame(10000, (int) OrderPayment::where('payment_method', 'Transfer')->sum('amount'));
+
+        $order->refresh();
+        $this->assertSame(20000, $order->paid_amount);
+        $this->assertSame('Tunai', $order->payment_method); // initial payment method preserved
+
+        // 4. Kasir CANNOT delete expense record (even their own)
+        $expense = Expense::create([
+            'expense_date' => '2026-12-30',
+            'description' => 'Belanja ATK',
+            'amount' => 15000,
+            'created_by' => $kasir->id,
+        ]);
+
+        $this->actingAs($kasir)->delete(route('expenses.destroy', $expense))->assertSessionHasErrors('expense');
+        $this->assertDatabaseHas('expenses', ['id' => $expense->id]);
+
+        // Admin CAN delete expense record
+        $this->actingAs($admin)->delete(route('expenses.destroy', $expense));
+        $this->assertDatabaseMissing('expenses', ['id' => $expense->id]);
+
+        // 5. Admin CAN override banner price and it gets flagged as is_price_overridden = true
+        $adminItems = [
+            [
+                'item_type' => 'banner',
+                'description' => 'Banner Diskon Khusus Admin',
+                'is_express' => false,
+                'price_per_m2_applied' => 15000,
+                'actual_length_cm' => 100,
+                'actual_width_cm' => 100,
+                'quantity' => 1,
+                'has_design' => false,
+                'has_eyelet' => false,
+                'pocket_count' => 0,
+            ],
+        ];
+
+        $this->actingAs($admin)->post(route('orders.store'), [
+            'order_date' => '2026-12-30',
+            'customer_name' => 'Klien Diskon',
+            'payment_method' => 'Transfer',
+            'paid_amount' => 15000,
+            'work_status' => 'Proses Desain',
+            'items_json' => json_encode($adminItems),
+        ]);
+
+        $adminOrder = Order::with('items')->latest('id')->firstOrFail();
+        $this->assertSame(15000, $adminOrder->items->first()->price_per_m2_applied);
+        $this->assertTrue($adminOrder->items->first()->is_price_overridden);
     }
 }

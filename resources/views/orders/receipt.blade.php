@@ -133,6 +133,36 @@
             </div>
         </div>
 
+        @if($order->payments->isNotEmpty())
+            <div style="margin-top:20px;padding-top:12px;border-top:1px dashed var(--border-strong);">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:6px;">
+                    Riwayat Pembayaran
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:11.5px;" class="tabular">
+                    <thead>
+                        <tr style="color:var(--text-muted);border-bottom:1px solid var(--border);">
+                            <th style="text-align:left;padding:4px 6px;">Tanggal</th>
+                            <th style="text-align:left;padding:4px 6px;">Keterangan</th>
+                            <th style="text-align:left;padding:4px 6px;">Metode</th>
+                            <th style="text-align:left;padding:4px 6px;">Penerima</th>
+                            <th style="text-align:right;padding:4px 6px;">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($order->payments as $pay)
+                            <tr style="border-bottom:1px solid #f1f5f9;">
+                                <td style="padding:4px 6px;">{{ $pay->payment_date->format('d/m/Y') }}</td>
+                                <td style="padding:4px 6px;">{{ $pay->note ?: 'Pembayaran' }}</td>
+                                <td style="padding:4px 6px;">{{ $pay->payment_method }}</td>
+                                <td style="padding:4px 6px;color:var(--text-secondary);">{{ $pay->receiver?->name ?? '-' }}</td>
+                                <td style="text-align:right;padding:4px 6px;font-weight:600;">Rp {{ number_format($pay->amount, 0, ',', '.') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
         <div style="margin-top:26px;padding-top:14px;border-top:1px solid var(--border);text-align:center;font-size:11.5px;color:#6b7280;">
             Terima kasih atas kepercayaan Anda pada <strong>{{ $setting->store_name }}</strong>.
             Simpan nota ini sebagai bukti pemesanan dan pengambilan barang.

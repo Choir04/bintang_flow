@@ -94,8 +94,13 @@
                             <input type="text" id="b_desc" class="form-control" placeholder="Contoh: Banner Warung Makan">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="b_price_m2">Tarif per m² (Rp — Editable)</label>
-                            <input type="number" id="b_price_m2" class="form-control tabular" min="0" value="{{ $setting->banner_price_per_m2 }}" oninput="updateBannerPreview()">
+                            <label class="form-label" for="b_price_m2">
+                                Tarif per m² (Rp{{ auth()->user()->isAdmin() ? ' — Editable Admin' : ' — Terkunci' }})
+                            </label>
+                            <input type="number" id="b_price_m2" class="form-control tabular" min="0" value="{{ $setting->banner_price_per_m2 }}" {{ auth()->user()->isAdmin() ? 'oninput=updateBannerPreview()' : 'readonly style=background:#f3f4f6;color:#4b5563;' }}>
+                            @unless(auth()->user()->isAdmin())
+                                <span class="form-hint">Tarif resmi toko (hanya Owner / Admin yang dapat mengubah).</span>
+                            @endunless
                         </div>
                     </div>
 

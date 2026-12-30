@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Expense;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPayment;
 use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -23,22 +24,26 @@ class AdminReportController extends Controller
         $orderQuery = Order::query();
         $expenseQuery = Expense::query();
         $itemQuery = OrderItem::query();
+        $paymentQuery = OrderPayment::query();
 
         if ($dateFrom) {
             $orderQuery->whereDate('order_date', '>=', $dateFrom);
             $expenseQuery->whereDate('expense_date', '>=', $dateFrom);
             $itemQuery->whereHas('order', fn ($q) => $q->whereDate('order_date', '>=', $dateFrom));
+            $paymentQuery->whereDate('payment_date', '>=', $dateFrom);
         }
         if ($dateTo) {
             $orderQuery->whereDate('order_date', '<=', $dateTo);
             $expenseQuery->whereDate('expense_date', '<=', $dateTo);
             $itemQuery->whereHas('order', fn ($q) => $q->whereDate('order_date', '<=', $dateTo));
+            $paymentQuery->whereDate('payment_date', '<=', $dateTo);
         }
 
         $totalOrdersValue = (int) (clone $orderQuery)->sum('total_amount');
         $totalOrdersCount = (int) (clone $orderQuery)->count();
-        $cashIncome = (int) (clone $orderQuery)->where('payment_method', 'Tunai')->sum('paid_amount');
-        $transferIncome = (int) (clone $orderQuery)->where('payment_method', 'Transfer')->sum('paid_amount');
+        $cashIncome = (int) (clone $paymentQuery)->where('payment_method', 'Tunai')->sum('amount');
+        $transferIncome = (int) (clone $paymentQuery)->where('payment_method', 'Transfer')->sum('amount');
+        $overriddenItemsCount = (int) (clone $itemQuery)->where('is_price_overridden', true)->count();
         $receivables = (int) (clone $orderQuery)
             ->whereColumn('paid_amount', '<', 'total_amount')
             ->selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as total')
@@ -67,6 +72,7 @@ class AdminReportController extends Controller
                 'receivables' => $receivables,
                 'total_expenses' => $totalExpenses,
                 'net_cash_flow' => ($cashIncome + $transferIncome) - $totalExpenses,
+                'overridden_items_count' => $overriddenItemsCount,
             ],
         ]);
     }

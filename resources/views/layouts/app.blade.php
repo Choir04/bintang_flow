@@ -141,6 +141,27 @@ function toggleSidebar(open) {
     sb.classList.toggle('open', open);
     bd.classList.toggle('open', open);
 }
+
+(function initRupiahPreviews() {
+    function formatInput(input) {
+        const targetId = input.dataset.rpPreview;
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const raw = Number(input.value);
+        if (input.value === '' || Number.isNaN(raw)) {
+            el.textContent = '';
+            return;
+        }
+        el.textContent = '= Rp ' + Math.round(raw).toLocaleString('id-ID');
+    }
+
+    document.querySelectorAll('input[data-rp-preview]').forEach((input) => {
+        formatInput(input);
+        input.addEventListener('input', () => formatInput(input));
+        input.addEventListener('change', () => formatInput(input));
+    });
+    window.refreshRupiahPreview = formatInput;
+})();
 </script>
 @stack('scripts')
 </body>

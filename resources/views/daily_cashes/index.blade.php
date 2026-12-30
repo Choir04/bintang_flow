@@ -29,15 +29,18 @@
             </div>
             <div class="form-group">
                 <label class="form-label" for="morning_start">Pagi Awal (Rp)</label>
-                <input type="number" name="morning_start" id="morning_start" class="form-control tabular" min="0" value="{{ old('morning_start', $todayRecord?->morning_start ?? 0) }}">
+                <input type="number" name="morning_start" id="morning_start" class="form-control tabular" min="0" value="{{ old('morning_start', $todayRecord?->morning_start ?? 0) }}" data-rp-preview="morningStartRp">
+                <div class="rp-preview" id="morningStartRp"></div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="morning_end">Pagi Akhir (Rp)</label>
-                <input type="number" name="morning_end" id="morning_end" class="form-control tabular" min="0" value="{{ old('morning_end', $todayRecord?->morning_end ?? 0) }}">
+                <input type="number" name="morning_end" id="morning_end" class="form-control tabular" min="0" value="{{ old('morning_end', $todayRecord?->morning_end ?? 0) }}" data-rp-preview="morningEndRp">
+                <div class="rp-preview" id="morningEndRp"></div>
             </div>
             <div class="form-group">
                 <label class="form-label" for="night_end">Malam Akhir (Rp)</label>
-                <input type="number" name="night_end" id="night_end" class="form-control tabular" min="0" value="{{ old('night_end', $todayRecord?->night_end ?? 0) }}">
+                <input type="number" name="night_end" id="night_end" class="form-control tabular" min="0" value="{{ old('night_end', $todayRecord?->night_end ?? 0) }}" data-rp-preview="nightEndRp">
+                <div class="rp-preview" id="nightEndRp"></div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Kas Harian</button>
         </form>

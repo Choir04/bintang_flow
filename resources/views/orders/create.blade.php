@@ -172,7 +172,8 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="nb_subtotal">Subtotal Harga Item (Rp) *</label>
-                            <input type="number" id="nb_subtotal" class="form-control tabular" min="0" placeholder="40000">
+                            <input type="number" id="nb_subtotal" class="form-control tabular" min="0" placeholder="40000" data-rp-preview="nbSubtotalRp">
+                            <div class="rp-preview" id="nbSubtotalRp"></div>
                         </div>
                     </div>
                     <div class="flex justify-between gap-2">
@@ -216,7 +217,8 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="paid_amount">Nominal Dibayar (Rp)</label>
-                            <input type="number" name="paid_amount" id="paid_amount" class="form-control tabular" min="0" value="0" oninput="updatePaymentPreview()">
+                            <input type="number" name="paid_amount" id="paid_amount" class="form-control tabular" min="0" value="0" oninput="updatePaymentPreview()" data-rp-preview="paidAmountRp">
+                            <div class="rp-preview" id="paidAmountRp"></div>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -545,15 +547,21 @@ function renderCart() {
 }
 
 function setPayFull() {
-    document.getElementById('paid_amount').value = getGrandTotal();
+    const el = document.getElementById('paid_amount');
+    el.value = getGrandTotal();
+    if (window.refreshRupiahPreview) window.refreshRupiahPreview(el);
     updatePaymentPreview();
 }
 function setPayHalf() {
-    document.getElementById('paid_amount').value = Math.round(getGrandTotal() / 2);
+    const el = document.getElementById('paid_amount');
+    el.value = Math.round(getGrandTotal() / 2);
+    if (window.refreshRupiahPreview) window.refreshRupiahPreview(el);
     updatePaymentPreview();
 }
 function setPayZero() {
-    document.getElementById('paid_amount').value = 0;
+    const el = document.getElementById('paid_amount');
+    el.value = 0;
+    if (window.refreshRupiahPreview) window.refreshRupiahPreview(el);
     updatePaymentPreview();
 }
 

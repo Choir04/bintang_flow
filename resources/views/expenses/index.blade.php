@@ -54,7 +54,8 @@
             </div>
             <div class="form-group">
                 <label class="form-label" for="amount">Nominal (Rp) *</label>
-                <input type="number" name="amount" id="amount" class="form-control tabular" min="1" value="{{ old('amount') }}" placeholder="50000" required>
+                <input type="number" name="amount" id="amount" class="form-control tabular" min="1" value="{{ old('amount') }}" placeholder="50000" required data-rp-preview="expenseAmountRp">
+                <div class="rp-preview" id="expenseAmountRp"></div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Pengeluaran</button>
         </form>

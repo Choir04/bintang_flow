@@ -103,8 +103,7 @@
                         <th>Pelanggan</th>
                         <th>Rincian Item</th>
                         <th class="text-right">Tagihan &amp; Pembayaran</th>
-                        <th>Status Produksi</th>
-                        <th>Verifikasi</th>
+                        <th>Status &amp; Verifikasi</th>
                         <th class="text-right">Tindakan</th>
                     </tr>
                 </thead>
@@ -166,31 +165,29 @@
                                     <span class="badge badge-unpaid mt-1">Belum Bayar</span>
                                 @endif
                             </td>
-                            <td style="min-width:155px;">
-                                <form action="{{ route('orders.status', $order) }}" method="POST">
+                            <td style="min-width:168px;">
+                                <form action="{{ route('orders.status', $order) }}" method="POST" style="margin-bottom:6px;">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="work_status" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <select name="work_status" class="form-control form-control-sm" onchange="this.form.submit()" aria-label="Status produksi {{ $order->invoice_number }}">
                                         @foreach($workStatuses as $st)
                                             <option value="{{ $st }}" {{ $order->work_status === $st ? 'selected' : '' }}>{{ $st }}</option>
                                         @endforeach
                                     </select>
                                 </form>
-                            </td>
-                            <td style="white-space:nowrap;">
-                                <div style="display:flex;flex-direction:column;gap:5px;">
-                                    <form action="{{ route('orders.acc', $order) }}" method="POST">
+                                <div class="flex gap-2">
+                                    <form action="{{ route('orders.acc', $order) }}" method="POST" style="flex:1;">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn btn-xs {{ $order->is_design_acc ? 'btn-soft-primary' : 'btn-outline' }}" style="width:100%;">
-                                            {{ $order->is_design_acc ? 'ACC Desain' : 'Belum ACC' }}
+                                        <button type="submit" class="btn btn-xs {{ $order->is_design_acc ? 'btn-soft-primary' : 'btn-outline' }}" style="width:100%;" title="Tandai Desain ACC">
+                                            {{ $order->is_design_acc ? 'ACC ✓' : 'ACC' }}
                                         </button>
                                     </form>
-                                    <form action="{{ route('orders.spreadsheet', $order) }}" method="POST">
+                                    <form action="{{ route('orders.spreadsheet', $order) }}" method="POST" style="flex:1;">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn btn-xs {{ $order->is_in_spreadsheet ? 'btn-soft-info' : 'btn-outline' }}" style="width:100%;">
-                                            {{ $order->is_in_spreadsheet ? 'Di Spreadsheet' : 'Spreadsheet' }}
+                                        <button type="submit" class="btn btn-xs {{ $order->is_in_spreadsheet ? 'btn-soft-info' : 'btn-outline' }}" style="width:100%;" title="Tandai Masuk Spreadsheet">
+                                            {{ $order->is_in_spreadsheet ? 'Sheet ✓' : 'Sheet' }}
                                         </button>
                                     </form>
                                 </div>
@@ -248,7 +245,8 @@
             </div>
             <div class="form-group">
                 <label class="form-label" for="payAmount">Nominal Pembayaran (Rp)</label>
-                <input type="number" name="amount" id="payAmount" class="form-control tabular" min="1" required>
+                <input type="number" name="amount" id="payAmount" class="form-control tabular" min="1" required data-rp-preview="payAmountRp">
+                <div class="rp-preview" id="payAmountRp"></div>
                 <span class="form-hint tabular" id="payHint">Sisa tagihan: Rp 0</span>
             </div>
             <div class="form-group">
@@ -272,14 +270,23 @@
 function openPayModal(orderId, invoice, remaining, method) {
     document.getElementById('payForm').action = '/transaksi/' + orderId + '/bayar';
     document.getElementById('payInvoice').textContent = invoice;
-    document.getElementById('payAmount').value = remaining;
-    document.getElementById('payAmount').max = remaining;
+    const payInput = document.getElementById('payAmount');
+    payInput.value = remaining;
+    payInput.max = remaining;
+    if (window.refreshRupiahPreview) window.refreshRupiahPreview(payInput);
     document.getElementById('payHint').textContent = 'Sisa tagihan: Rp ' + remaining.toLocaleString('id-ID');
     document.getElementById('payMethod').value = method || 'Tunai';
     document.getElementById('payModal').classList.add('open');
+    setTimeout(() => payInput.focus(), 50);
 }
 function closePayModal() {
     document.getElementById('payModal').classList.remove('open');
 }
+document.getElementById('payModal').addEventListener('click', function (e) {
+    if (e.target === this) closePayModal();
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePayModal();
+});
 </script>
 @endpush

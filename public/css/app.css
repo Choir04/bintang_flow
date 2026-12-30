@@ -864,9 +864,70 @@ table.data-table tr.row-express td:first-child {
 }
 
 /* Pagination */
-.pagination-wrap { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
-.pagination-wrap nav { display: flex; gap: 4px; align-items: center; font-size: 12.5px; }
-.pagination-wrap svg { width: 15px; height: 15px; }
+.pagination-wrap {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-subtle);
+}
+.pg-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+.pg-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.pg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+a.pg-btn:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+}
+.pg-btn.pg-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+}
+.pg-btn.pg-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.pg-ellipsis {
+    padding: 0 4px;
+    color: var(--text-muted);
+}
+
+/* Rupiah Live Preview */
+.rp-preview {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+}
 
 /* Helpers */
 .mb-2 { margin-bottom: 8px; }
@@ -883,6 +944,11 @@ table.data-table tr.row-express td:first-child {
 .justify-between { justify-content: space-between; }
 
 /* Responsive */
+@media (max-width: 1280px) {
+    :root { --sidebar-w: 224px; }
+    .content { padding: 18px 18px 32px; }
+    table.data-table th, table.data-table td { padding: 10px 10px; }
+}
 @media (max-width: 1024px) {
     .builder-layout { grid-template-columns: 1fr !important; }
     .sidebar { transform: translateX(-100%); }

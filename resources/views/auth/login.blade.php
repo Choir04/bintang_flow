@@ -116,7 +116,42 @@
                 Masuk
             </button>
         </form>
+
+        <div style="margin-top:22px;padding-top:16px;border-top:1px solid #e5e7eb;">
+            <div style="font-size:11.5px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">
+                Akun Testing (Klik untuk Isi Otomatis)
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;">
+                    <div style="min-width:0;font-size:12px;line-height:1.4;">
+                        <div style="font-weight:600;color:#111827;">Owner / Admin</div>
+                        <div class="font-mono" style="font-size:11px;color:#4b5563;">admin@bintangflorist.local</div>
+                        <div class="font-mono" style="font-size:11px;color:#6b7280;">Sandi: admin123</div>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="fillAccount('admin@bintangflorist.local', 'admin123')">
+                        Gunakan
+                    </button>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;">
+                    <div style="min-width:0;font-size:12px;line-height:1.4;">
+                        <div style="font-weight:600;color:#111827;">Kasir &amp; Operator</div>
+                        <div class="font-mono" style="font-size:11px;color:#4b5563;">kasir@bintangflorist.local</div>
+                        <div class="font-mono" style="font-size:11px;color:#6b7280;">Sandi: kasir123</div>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="fillAccount('kasir@bintangflorist.local', 'kasir123')">
+                        Gunakan
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
+<script>
+function fillAccount(email, password) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = password;
+}
+</script>
 </body>
 </html>

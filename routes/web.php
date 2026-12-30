@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:admin,kasir_operator'])->group(function () {
     Route::middleware('role:admin')->prefix('rekap')->name('admin.')->group(function () {
         Route::get('/', [AdminReportController::class, 'index'])->name('rekap');
         Route::put('/pengaturan', [AdminReportController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/export-excel', [AdminReportController::class, 'exportExcel'])->name('export.excel');
         Route::get('/export-csv', [AdminReportController::class, 'exportCsv'])->name('export.csv');
         Route::post('/users', [AdminReportController::class, 'storeUser'])->name('users.store');
         Route::patch('/users/{user}/toggle', [AdminReportController::class, 'toggleUserActive'])->name('users.toggle');

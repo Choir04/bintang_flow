@@ -8,10 +8,15 @@
         <h1 class="page-title">Rekap Keuangan, Profil Toko &amp; Pengguna</h1>
         <p class="page-desc">Panel administrasi Owner / Admin untuk laporan omzet, piutang, tarif cetak, catatan saldo, dan manajemen akun.</p>
     </div>
-    <a href="{{ route('admin.export.csv', array_filter(['date_from' => $dateFrom, 'date_to' => $dateTo])) }}" class="btn btn-dark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Export Excel / CSV</span>
-    </a>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('admin.export.excel', array_filter(['date_from' => $dateFrom, 'date_to' => $dateTo])) }}" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Excel (.xls)</span>
+        </a>
+        <a href="{{ route('admin.export.csv', array_filter(['date_from' => $dateFrom, 'date_to' => $dateTo])) }}" class="btn btn-outline">
+            <span>CSV (;)</span>
+        </a>
+    </div>
 </div>
 
 <div class="card mb-4">

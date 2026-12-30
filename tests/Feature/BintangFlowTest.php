@@ -266,5 +266,20 @@ class BintangFlowTest extends TestCase
         $adminOrder = Order::with('items')->latest('id')->firstOrFail();
         $this->assertSame(15000, $adminOrder->items->first()->price_per_m2_applied);
         $this->assertTrue($adminOrder->items->first()->is_price_overridden);
+
+        // 6. Auto Daily Cash reconciliation & Multi-Sheet Excel Export (.xls)
+        $this->actingAs($kasir)->get(route('daily-cashes.index', ['date' => '2026-12-30']))
+            ->assertOk()
+            ->assertSee('10.000');
+
+        $excelResponse = $this->actingAs($admin)->get(route('admin.export.excel'));
+        $excelResponse->assertOk();
+        $this->assertStringContainsString('application/vnd.ms-excel', (string) $excelResponse->headers->get('content-type'));
+        $xml = $excelResponse->streamedContent();
+        $this->assertStringContainsString('ss:Name="Ringkasan"', $xml);
+        $this->assertStringContainsString('ss:Name="Transaksi"', $xml);
+        $this->assertStringContainsString('ss:Name="Riwayat Pembayaran"', $xml);
+        $this->assertStringContainsString('ss:Name="Uang Keluar"', $xml);
+        $this->assertStringContainsString('ss:Name="Kas Harian"', $xml);
     }
 }

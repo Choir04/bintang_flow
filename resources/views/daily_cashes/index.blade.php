@@ -16,19 +16,28 @@
 
 <div class="stats-grid">
     <div class="stat-card stat-primary">
-        <div class="stat-label"><span>Saldo Awal (Pagi Awal)</span><span class="stat-dot"></span></div>
+        <div class="stat-label">
+            <span>Saldo Awal (Pagi Awal)</span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+        </div>
         <div class="stat-value">Rp {{ number_format($todaySummary['morning_start'], 0, ',', '.') }}</div>
         <div class="stat-sub">
             {{ $todaySummary['is_auto_start'] ? 'Otomatis dari Malam Akhir hari sebelumnya' : 'Input manual / awal' }}
         </div>
     </div>
     <div class="stat-card stat-info">
-        <div class="stat-label"><span>Tunai Masuk (Otomatis)</span><span class="stat-dot"></span></div>
+        <div class="stat-label">
+            <span>Tunai Masuk (Otomatis)</span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+        </div>
         <div class="stat-value text-success">+ Rp {{ number_format($todaySummary['cash_in'], 0, ',', '.') }}</div>
         <div class="stat-sub">Dari riwayat pembayaran Tunai</div>
     </div>
     <div class="stat-card stat-danger">
-        <div class="stat-label"><span>Uang Keluar Tunai (Otomatis)</span><span class="stat-dot"></span></div>
+        <div class="stat-label">
+            <span>Uang Keluar Tunai (Otomatis)</span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>
+        </div>
         <div class="stat-value">− Rp {{ number_format($todaySummary['cash_out'], 0, ',', '.') }}</div>
         <div class="stat-sub tabular">
             Hanya Tunai
@@ -38,7 +47,10 @@
         </div>
     </div>
     <div class="stat-card stat-accent">
-        <div class="stat-label"><span>Kas Seharusnya di Laci</span><span class="stat-dot"></span></div>
+        <div class="stat-label">
+            <span>Kas Seharusnya di Laci</span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        </div>
         <div class="stat-value">Rp {{ number_format($todaySummary['expected_cash'], 0, ',', '.') }}</div>
         <div class="stat-sub">
             @if($todaySummary['difference'] === null)

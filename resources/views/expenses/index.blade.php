@@ -14,7 +14,7 @@
     <div class="stat-card stat-danger">
         <div class="stat-label">
             <span>Pengeluaran Hari Ini</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>
         </div>
         <div class="stat-value">Rp {{ number_format($todayTotal, 0, ',', '.') }}</div>
         <div class="stat-sub tabular">Tunai: Rp {{ number_format($todayCashTotal, 0, ',', '.') }} · Transfer: Rp {{ number_format($todayTransferTotal, 0, ',', '.') }}</div>
@@ -22,7 +22,7 @@
     <div class="stat-card stat-primary">
         <div class="stat-label">
             <span>Total Sesuai Filter</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span>
         </div>
         <div class="stat-value">Rp {{ number_format($filteredTotal, 0, ',', '.') }}</div>
         <div class="stat-sub">Akumulasi data ditampilkan</div>
@@ -30,7 +30,7 @@
     <div class="stat-card stat-accent">
         <div class="stat-label">
             <span>Total Semua Uang Keluar</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
         </div>
         <div class="stat-value">Rp {{ number_format($allTimeTotal, 0, ',', '.') }}</div>
         <div class="stat-sub tabular">Tunai: Rp {{ number_format($allCashTotal, 0, ',', '.') }} · Transfer: Rp {{ number_format($allTransferTotal, 0, ',', '.') }}</div>

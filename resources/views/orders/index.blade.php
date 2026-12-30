@@ -18,7 +18,7 @@
     <div class="stat-card stat-primary">
         <div class="stat-label">
             <span>Pesanan Hari Ini</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></span>
         </div>
         <div class="stat-value">{{ number_format($stats['today_orders'], 0, ',', '.') }}</div>
         <div class="stat-sub tabular">Nilai: Rp {{ number_format($stats['today_total'], 0, ',', '.') }}</div>
@@ -26,7 +26,7 @@
     <div class="stat-card stat-danger">
         <div class="stat-label">
             <span>Express Aktif</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
         </div>
         <div class="stat-value">{{ number_format($counts['express'], 0, ',', '.') }}</div>
         <div class="stat-sub">Prioritas pengerjaan kilat</div>
@@ -34,7 +34,7 @@
     <div class="stat-card stat-info">
         <div class="stat-label">
             <span>Proses / Belum Cetak</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
         </div>
         <div class="stat-value">{{ number_format($counts['in_progress'], 0, ',', '.') }}</div>
         <div class="stat-sub tabular">Total keseluruhan: {{ number_format($counts['all'], 0, ',', '.') }} nota</div>
@@ -42,7 +42,7 @@
     <div class="stat-card stat-accent">
         <div class="stat-label">
             <span>Piutang Belum Lunas</span>
-            <span class="stat-dot"></span>
+            <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
         </div>
         <div class="stat-value">Rp {{ number_format($stats['total_receivable'], 0, ',', '.') }}</div>
         <div class="stat-sub tabular">{{ number_format($counts['unpaid'], 0, ',', '.') }} nota menunggu pelunasan</div>

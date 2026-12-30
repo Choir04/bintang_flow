@@ -172,13 +172,19 @@
                     </div>
                     <div class="form-grid">
                         <div class="form-group">
-                            <label class="form-label" for="nb_qty">Jumlah (Qty)</label>
-                            <input type="number" id="nb_qty" class="form-control tabular" min="1" value="1">
+                            <label class="form-label" for="nb_qty">Jumlah (Qty) *</label>
+                            <input type="number" id="nb_qty" class="form-control tabular" min="1" value="1" oninput="updateNonBannerPreview()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="nb_subtotal">Subtotal Harga Item (Rp) *</label>
-                            <input type="number" id="nb_subtotal" class="form-control tabular" min="0" placeholder="40000" data-rp-preview="nbSubtotalRp">
-                            <div class="rp-preview" id="nbSubtotalRp"></div>
+                            <label class="form-label" for="nb_unit_price">Harga Satuan / per Item (Rp) *</label>
+                            <input type="number" id="nb_unit_price" class="form-control tabular" min="0" placeholder="Contoh: 150000" oninput="updateNonBannerPreview()" data-rp-preview="nbUnitPriceRp">
+                            <div class="rp-preview" id="nbUnitPriceRp"></div>
+                        </div>
+                    </div>
+                    <div class="preview-box" id="nonBannerPreview">
+                        <div class="flex justify-between items-center flex-wrap gap-2">
+                            <div class="text-muted tabular">Total = Qty × Harga Satuan</div>
+                            <div class="fw-700 tabular" style="font-size:16px;">Rp 0</div>
                         </div>
                     </div>
                     <div class="flex justify-between gap-2">
@@ -399,10 +405,29 @@ function resetBannerForm() {
     document.getElementById('cancelBannerEditBtn').style.display = 'none';
 }
 
+function updateNonBannerPreview() {
+    const qty = Math.max(1, parseInt(document.getElementById('nb_qty').value, 10) || 1);
+    const unitPrice = Math.max(0, parseInt(document.getElementById('nb_unit_price').value, 10) || 0);
+    const subtotal = qty * unitPrice;
+    const preview = document.getElementById('nonBannerPreview');
+    if (preview) {
+        preview.innerHTML = `
+            <div class="flex justify-between items-center flex-wrap gap-2">
+                <div class="text-muted tabular"><strong>Perhitungan:</strong> ${qty} × ${formatRp(unitPrice)}</div>
+                <div style="text-align:right;">
+                    <div class="text-muted" style="font-size:11px;">Subtotal Item</div>
+                    <div class="fw-700 tabular" style="font-size:17px;">${formatRp(subtotal)}</div>
+                </div>
+            </div>
+        `;
+    }
+}
+
 function addNonBannerItem() {
     const desc = (document.getElementById('nb_desc').value || '').trim();
     const qty = Math.max(1, parseInt(document.getElementById('nb_qty').value, 10) || 1);
-    const subtotal = Math.max(0, parseInt(document.getElementById('nb_subtotal').value, 10) || 0);
+    const unitPrice = Math.max(0, parseInt(document.getElementById('nb_unit_price').value, 10) || 0);
+    const subtotal = qty * unitPrice;
 
     if (!desc) {
         alert('Nama/rincian item non-banner wajib diisi.');
@@ -414,6 +439,7 @@ function addNonBannerItem() {
         item_type: 'non_banner',
         description: desc,
         quantity: qty,
+        unit_price: unitPrice,
         subtotal_amount: subtotal,
     };
 
@@ -430,7 +456,10 @@ function resetNonBannerForm() {
     editingIndex = null;
     document.getElementById('nb_desc').value = '';
     document.getElementById('nb_qty').value = 1;
-    document.getElementById('nb_subtotal').value = '';
+    const priceEl = document.getElementById('nb_unit_price');
+    priceEl.value = '';
+    if (window.refreshRupiahPreview) window.refreshRupiahPreview(priceEl);
+    updateNonBannerPreview();
     document.getElementById('nonBannerPanelTitle').textContent = 'Item Non-Banner / Florist (Manual)';
     document.getElementById('addNbBtn').textContent = 'Masukkan Item ke Keranjang';
     document.getElementById('cancelNbEditBtn').style.display = 'none';
@@ -463,7 +492,13 @@ function editCartItem(index) {
         switchBuilderTab('non_banner');
         document.getElementById('nb_desc').value = item.description;
         document.getElementById('nb_qty').value = item.quantity;
-        document.getElementById('nb_subtotal').value = item.subtotal_amount;
+        const unitPrice = item.unit_price !== undefined
+            ? item.unit_price
+            : Math.round((item.subtotal_amount || 0) / Math.max(1, item.quantity || 1));
+        const priceEl = document.getElementById('nb_unit_price');
+        priceEl.value = unitPrice;
+        if (window.refreshRupiahPreview) window.refreshRupiahPreview(priceEl);
+        updateNonBannerPreview();
         document.getElementById('nonBannerPanelTitle').textContent = 'Edit Item Non-Banner #' + (index + 1);
         document.getElementById('addNbBtn').textContent = 'Simpan Perubahan';
         document.getElementById('cancelNbEditBtn').style.display = 'inline-flex';
@@ -526,13 +561,16 @@ function renderCart() {
                 </div>
             </div>`;
         } else {
+            const unitPrice = item.unit_price !== undefined
+                ? item.unit_price
+                : Math.round((item.subtotal_amount || 0) / Math.max(1, item.quantity || 1));
             return `
             <div class="cart-item">
                 <div class="cart-item-top">
                     <div>
                         <span class="badge badge-nonbanner">Non-Banner</span>
                         <div class="fw-600 mt-1">${escapeHtml(item.description)}</div>
-                        <div class="text-muted tabular" style="font-size:11.5px;">Qty: ${item.quantity}</div>
+                        <div class="text-muted tabular" style="font-size:11.5px;">${item.quantity} × ${formatRp(unitPrice)}</div>
                     </div>
                     <div style="text-align:right;white-space:nowrap;">
                         <div class="fw-700 tabular">${formatRp(item.subtotal_amount)}</div>

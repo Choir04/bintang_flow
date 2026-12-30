@@ -170,7 +170,10 @@ class OrderController extends Controller
             } else {
                 $desc = trim((string) ($item['description'] ?? ''));
                 $qty = max(1, (int) ($item['quantity'] ?? 1));
-                $subtotal = max(0, (int) ($item['subtotal_amount'] ?? 0));
+                $hasUnitPrice = isset($item['unit_price']) && $item['unit_price'] !== '';
+                $subtotal = $hasUnitPrice
+                    ? ($qty * max(0, (int) $item['unit_price']))
+                    : max(0, (int) ($item['subtotal_amount'] ?? 0));
 
                 if ($desc === '') {
                     throw ValidationException::withMessages([

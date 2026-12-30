@@ -195,11 +195,13 @@ CREATE TABLE IF NOT EXISTS `expenses` (
   `expense_date` date NOT NULL,
   `description` text NOT NULL,
   `amount` bigint unsigned NOT NULL DEFAULT '0',
+  `payment_method` enum('Tunai','Transfer') NOT NULL DEFAULT 'Tunai',
   `created_by` bigint unsigned NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `expenses_expense_date_index` (`expense_date`),
+  KEY `expenses_expense_date_payment_method_index` (`expense_date`,`payment_method`),
   KEY `expenses_created_by_foreign` (`created_by`),
   CONSTRAINT `expenses_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -231,7 +233,8 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
 ('2026_12_29_000005_create_expenses_table', 1),
 ('2026_12_29_000006_create_daily_cashes_table', 1),
 ('2026_12_30_000001_create_order_payments_table', 2),
-('2026_12_30_000002_add_is_price_overridden_to_order_items_table', 2);
+('2026_12_30_000002_add_is_price_overridden_to_order_items_table', 2),
+('2026_12_31_000001_add_payment_method_to_expenses_table', 3);
 
 -- Data awal profil toko & tarif (catatan saldo Rp 0)
 INSERT INTO `store_settings` (`id`, `store_name`, `address`, `phone`, `banner_price_per_m2`, `express_1_2h_price`, `express_3_5h_price`, `express_6_12h_price`, `express_max_1d_price`, `design_fee`, `eyelet_fee`, `pocket_fee`, `remaining_cash_note`, `debt_note`, `created_at`, `updated_at`) VALUES

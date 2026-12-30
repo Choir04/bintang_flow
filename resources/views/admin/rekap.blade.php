@@ -58,7 +58,7 @@
     <div class="stat-card stat-danger">
         <div class="stat-label"><span>Total Uang Keluar</span><span class="stat-dot"></span></div>
         <div class="stat-value">Rp {{ number_format($summary['total_expenses'], 0, ',', '.') }}</div>
-        <div class="stat-sub tabular">Arus kas bersih: Rp {{ number_format($summary['net_cash_flow'], 0, ',', '.') }}</div>
+        <div class="stat-sub tabular">Tunai: Rp {{ number_format($summary['cash_expenses'], 0, ',', '.') }} · Transfer: Rp {{ number_format($summary['transfer_expenses'], 0, ',', '.') }}</div>
     </div>
     <div class="stat-card">
         <div class="stat-label"><span>Saldo Khusus Pemilik</span><span class="stat-dot"></span></div>

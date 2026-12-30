@@ -51,6 +51,8 @@ class AdminReportController extends Controller
             ->selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as total')
             ->value('total');
         $totalExpenses = (int) (clone $expenseQuery)->sum('amount');
+        $cashExpenses = (int) (clone $expenseQuery)->where('payment_method', 'Tunai')->sum('amount');
+        $transferExpenses = (int) (clone $expenseQuery)->where('payment_method', 'Transfer')->sum('amount');
 
         $bannerRevenue = (int) (clone $itemQuery)->where('item_type', 'banner')->sum('subtotal_amount');
         $nonBannerRevenue = (int) (clone $itemQuery)->where('item_type', 'non_banner')->sum('subtotal_amount');
@@ -73,6 +75,8 @@ class AdminReportController extends Controller
                 'total_paid_income' => $cashIncome + $transferIncome,
                 'receivables' => $receivables,
                 'total_expenses' => $totalExpenses,
+                'cash_expenses' => $cashExpenses,
+                'transfer_expenses' => $transferExpenses,
                 'net_cash_flow' => ($cashIncome + $transferIncome) - $totalExpenses,
                 'overridden_items_count' => $overriddenItemsCount,
             ],
@@ -199,6 +203,8 @@ class AdminReportController extends Controller
         $transferIncome = (int) $payments->where('payment_method', 'Transfer')->sum('amount');
         $receivables = (int) $orders->sum(fn ($o) => max(0, (int) $o->total_amount - (int) $o->paid_amount));
         $totalExpenses = (int) $expenses->sum('amount');
+        $cashExpenses = (int) $expenses->where('payment_method', 'Tunai')->sum('amount');
+        $transferExpenses = (int) $expenses->where('payment_method', 'Transfer')->sum('amount');
         $bannerRevenue = (int) $orders->flatMap->items->where('item_type', 'banner')->sum('subtotal_amount');
         $nonBannerRevenue = (int) $orders->flatMap->items->where('item_type', 'non_banner')->sum('subtotal_amount');
         $overriddenCount = (int) $orders->flatMap->items->where('is_price_overridden', true)->count();
@@ -215,7 +221,7 @@ class AdminReportController extends Controller
         // Kumpulkan semua tanggal kas harian otomatis dalam periode
         $allCashDates = $dailyCashRecords->keys()
             ->merge($payments->where('payment_method', 'Tunai')->map(fn ($p) => $p->payment_date->format('Y-m-d')))
-            ->merge($expenses->map(fn ($e) => $e->expense_date->format('Y-m-d')))
+            ->merge($expenses->where('payment_method', 'Tunai')->map(fn ($e) => $e->expense_date->format('Y-m-d')))
             ->unique()
             ->sortDesc()
             ->values();
@@ -225,6 +231,7 @@ class AdminReportController extends Controller
         return response()->streamDownload(function () use (
             $setting, $periodLabel, $orders, $payments, $expenses, $dailyCashRecords, $allCashDates,
             $totalOrdersValue, $cashIncome, $transferIncome, $receivables, $totalExpenses,
+            $cashExpenses, $transferExpenses,
             $bannerRevenue, $nonBannerRevenue, $overriddenCount, $xmlEsc
         ) {
             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -334,6 +341,8 @@ class AdminReportController extends Controller
                 ['Pemasukan Transfer (Riwayat Pembayaran)', $transferIncome, 'Money'],
                 ['Total Pemasukan Masuk', $cashIncome + $transferIncome, 'TotalMoney'],
                 ['Piutang Pelanggan (Belum Lunas)', $receivables, 'Money'],
+                ['Uang Keluar — Tunai', $cashExpenses, 'Money'],
+                ['Uang Keluar — Transfer', $transferExpenses, 'Money'],
                 ['Total Uang Keluar', $totalExpenses, 'Money'],
                 ['Arus Kas Bersih (Masuk − Keluar)', ($cashIncome + $transferIncome) - $totalExpenses, 'TotalMoney'],
                 ['Catatan Uang Sisa Pemilik', (int) $setting->remaining_cash_note, 'Money'],
@@ -442,14 +451,14 @@ class AdminReportController extends Controller
 
             // Sheet 4: Uang Keluar
             echo '<Worksheet ss:Name="Uang Keluar"><Table>';
-            foreach ([95, 290, 120, 130] as $w) {
+            foreach ([95, 280, 85, 120, 130] as $w) {
                 echo '<Column ss:Width="' . $w . '"/>';
             }
-            echo '<Row ss:Height="24"><Cell ss:MergeAcross="3" ss:StyleID="Title"><Data ss:Type="String">Laporan Uang Keluar (Pengeluaran Harian)</Data></Cell></Row>';
-            echo '<Row ss:Height="18"><Cell ss:MergeAcross="3" ss:StyleID="Subtitle"><Data ss:Type="String">Periode: ' . $xmlEsc($periodLabel) . '</Data></Cell></Row>';
+            echo '<Row ss:Height="24"><Cell ss:MergeAcross="4" ss:StyleID="Title"><Data ss:Type="String">Laporan Uang Keluar (Pengeluaran Harian)</Data></Cell></Row>';
+            echo '<Row ss:Height="18"><Cell ss:MergeAcross="4" ss:StyleID="Subtitle"><Data ss:Type="String">Periode: ' . $xmlEsc($periodLabel) . '</Data></Cell></Row>';
             echo '<Row ss:Height="8"/>';
             echo '<Row ss:Height="24">';
-            foreach (['Tanggal', 'Keterangan', 'Nominal', 'Petugas'] as $h) {
+            foreach (['Tanggal', 'Keterangan', 'Metode', 'Nominal', 'Petugas'] as $h) {
                 echo '<Cell ss:StyleID="Header"><Data ss:Type="String">' . $xmlEsc($h) . '</Data></Cell>';
             }
             echo '</Row>';
@@ -459,12 +468,13 @@ class AdminReportController extends Controller
                 echo '<Row>';
                 echo '<Cell ss:StyleID="CellCenter"><Data ss:Type="String">' . $xmlEsc($e->expense_date->format('d/m/Y')) . '</Data></Cell>';
                 echo '<Cell ss:StyleID="Cell"><Data ss:Type="String">' . $xmlEsc($e->description) . '</Data></Cell>';
+                echo '<Cell ss:StyleID="CellCenter"><Data ss:Type="String">' . $xmlEsc($e->payment_method ?? 'Tunai') . '</Data></Cell>';
                 echo '<Cell ss:StyleID="Money"><Data ss:Type="Number">' . (int) $e->amount . '</Data></Cell>';
                 echo '<Cell ss:StyleID="Cell"><Data ss:Type="String">' . $xmlEsc($e->creator?->name ?? '-') . '</Data></Cell>';
                 echo '</Row>';
             }
             echo '<Row ss:Height="22">';
-            echo '<Cell ss:MergeAcross="1" ss:StyleID="TotalLabel"><Data ss:Type="String">TOTAL UANG KELUAR</Data></Cell>';
+            echo '<Cell ss:MergeAcross="2" ss:StyleID="TotalLabel"><Data ss:Type="String">TOTAL UANG KELUAR</Data></Cell>';
             echo '<Cell ss:StyleID="TotalMoney"><Data ss:Type="Number">' . $expTotal . '</Data></Cell>';
             echo '<Cell ss:StyleID="TotalLabel"><Data ss:Type="String"></Data></Cell>';
             echo '</Row>';
@@ -489,7 +499,7 @@ class AdminReportController extends Controller
                 $prevRec = DailyCash::query()->whereDate('cash_date', '<', $d)->orderByDesc('cash_date')->first();
                 $start = ($rec && (int) $rec->morning_start > 0) ? (int) $rec->morning_start : ($prevRec ? (int) $prevRec->night_end : 0);
                 $in = (int) OrderPayment::query()->whereDate('payment_date', $d)->where('payment_method', 'Tunai')->sum('amount');
-                $out = (int) Expense::query()->whereDate('expense_date', $d)->sum('amount');
+                $out = (int) Expense::query()->whereDate('expense_date', $d)->where('payment_method', 'Tunai')->sum('amount');
                 $expected = $start + $in - $out;
                 $mEnd = $rec ? (int) $rec->morning_end : 0;
                 $nEnd = $rec ? (int) $rec->night_end : 0;
@@ -593,12 +603,13 @@ class AdminReportController extends Controller
 
             fputcsv($handle, [], ';');
             fputcsv($handle, ['LAPORAN UANG KELUAR (PENGELUARAN HARIAN)'], ';');
-            fputcsv($handle, ['Tanggal', 'Keterangan', 'Nominal (Rp)', 'Petugas'], ';');
+            fputcsv($handle, ['Tanggal', 'Keterangan', 'Metode', 'Nominal (Rp)', 'Petugas'], ';');
 
             foreach ($expenses as $expense) {
                 fputcsv($handle, [
                     $expense->expense_date->format('Y-m-d'),
                     $expense->description,
+                    $expense->payment_method ?? 'Tunai',
                     $expense->amount,
                     $expense->creator?->name ?? '-',
                 ], ';');

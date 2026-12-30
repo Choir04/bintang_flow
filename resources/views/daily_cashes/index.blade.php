@@ -28,9 +28,14 @@
         <div class="stat-sub">Dari riwayat pembayaran Tunai</div>
     </div>
     <div class="stat-card stat-danger">
-        <div class="stat-label"><span>Uang Keluar (Otomatis)</span><span class="stat-dot"></span></div>
+        <div class="stat-label"><span>Uang Keluar Tunai (Otomatis)</span><span class="stat-dot"></span></div>
         <div class="stat-value">− Rp {{ number_format($todaySummary['cash_out'], 0, ',', '.') }}</div>
-        <div class="stat-sub">Dari menu Uang Keluar</div>
+        <div class="stat-sub tabular">
+            Hanya Tunai
+            @if(($todaySummary['transfer_out'] ?? 0) > 0)
+                · Transfer: Rp {{ number_format($todaySummary['transfer_out'], 0, ',', '.') }} (tdk potong laci)
+            @endif
+        </div>
     </div>
     <div class="stat-card stat-accent">
         <div class="stat-label"><span>Kas Seharusnya di Laci</span><span class="stat-dot"></span></div>

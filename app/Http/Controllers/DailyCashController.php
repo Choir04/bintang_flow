@@ -70,6 +70,12 @@ class DailyCashController extends Controller
 
         $cashOut = (int) Expense::query()
             ->whereDate('expense_date', $date)
+            ->where('payment_method', 'Tunai')
+            ->sum('amount');
+
+        $transferOut = (int) Expense::query()
+            ->whereDate('expense_date', $date)
+            ->where('payment_method', 'Transfer')
             ->sum('amount');
 
         // Carry-forward otomatis dari saldo malam akhir hari sebelumnya bila pagi awal belum diisi manual
@@ -96,6 +102,7 @@ class DailyCashController extends Controller
             'is_auto_start' => !$hasManualStart && $carryForward > 0,
             'cash_in' => $cashIn,
             'cash_out' => $cashOut,
+            'transfer_out' => $transferOut,
             'expected_cash' => $expectedCash,
             'morning_end' => $morningEnd,
             'night_end' => $nightEnd,
@@ -114,7 +121,7 @@ class DailyCashController extends Controller
     {
         $cashDates = DailyCash::query()->pluck('cash_date')->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'));
         $paymentDates = OrderPayment::query()->where('payment_method', 'Tunai')->pluck('payment_date')->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'));
-        $expenseDates = Expense::query()->pluck('expense_date')->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'));
+        $expenseDates = Expense::query()->where('payment_method', 'Tunai')->pluck('expense_date')->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'));
 
         $allDates = $cashDates
             ->merge($paymentDates)

@@ -10,10 +10,13 @@ class Expense extends Model
 {
     use HasFactory;
 
+    public const PAYMENT_METHODS = ['Tunai', 'Transfer'];
+
     protected $fillable = [
         'expense_date',
         'description',
         'amount',
+        'payment_method',
         'created_by',
     ];
 

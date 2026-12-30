@@ -267,10 +267,27 @@ class BintangFlowTest extends TestCase
         $this->assertSame(15000, $adminOrder->items->first()->price_per_m2_applied);
         $this->assertTrue($adminOrder->items->first()->is_price_overridden);
 
-        // 6. Auto Daily Cash reconciliation & Multi-Sheet Excel Export (.xls)
+        // 6. Auto Daily Cash reconciliation (Tunai expense cuts drawer, Transfer does NOT) & Multi-Sheet Excel Export (.xls)
+        Expense::create([
+            'expense_date' => '2026-12-30',
+            'description' => 'Belanja Bunga Tunai',
+            'amount' => 3000,
+            'payment_method' => 'Tunai',
+            'created_by' => $kasir->id,
+        ]);
+        Expense::create([
+            'expense_date' => '2026-12-30',
+            'description' => 'Bayar Supplier Transfer',
+            'amount' => 50000,
+            'payment_method' => 'Transfer',
+            'created_by' => $kasir->id,
+        ]);
+
+        // Expected cash = 0 (start) + 10000 (tunai in) - 3000 (tunai out) = 7000 (50000 Transfer ignored)
         $this->actingAs($kasir)->get(route('daily-cashes.index', ['date' => '2026-12-30']))
             ->assertOk()
-            ->assertSee('10.000');
+            ->assertSee('10.000')
+            ->assertSee('7.000');
 
         $excelResponse = $this->actingAs($admin)->get(route('admin.export.excel'));
         $excelResponse->assertOk();

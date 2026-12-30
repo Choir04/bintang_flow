@@ -6,7 +6,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Uang Keluar (Pengeluaran Harian)</h1>
-        <p class="page-desc">Pencatatan biaya operasional harian seperti sb, rtech, listrik, belanja bunga/bahan florist, dan bahan cetak.</p>
+        <p class="page-desc">Catat pengeluaran <strong>Tunai</strong> (memotong kas laci harian) maupun <strong>Transfer</strong> (rekening bank, tidak memotong laci).</p>
     </div>
 </div>
 
@@ -17,7 +17,7 @@
             <span class="stat-dot"></span>
         </div>
         <div class="stat-value">Rp {{ number_format($todayTotal, 0, ',', '.') }}</div>
-        <div class="stat-sub tabular">{{ today()->format('d/m/Y') }}</div>
+        <div class="stat-sub tabular">Tunai: Rp {{ number_format($todayCashTotal, 0, ',', '.') }} · Transfer: Rp {{ number_format($todayTransferTotal, 0, ',', '.') }}</div>
     </div>
     <div class="stat-card stat-primary">
         <div class="stat-label">
@@ -33,11 +33,11 @@
             <span class="stat-dot"></span>
         </div>
         <div class="stat-value">Rp {{ number_format($allTimeTotal, 0, ',', '.') }}</div>
-        <div class="stat-sub">Akumulasi keseluruhan</div>
+        <div class="stat-sub tabular">Tunai: Rp {{ number_format($allCashTotal, 0, ',', '.') }} · Transfer: Rp {{ number_format($allTransferTotal, 0, ',', '.') }}</div>
     </div>
 </div>
 
-<div class="builder-layout" style="grid-template-columns: 0.85fr 1.15fr;">
+<div class="builder-layout" style="grid-template-columns: 0.82fr 1.18fr;">
     <div class="card">
         <div class="card-head">
             <h2 class="card-title">Catat Pengeluaran Baru</h2>
@@ -53,6 +53,16 @@
                 <input type="text" name="description" id="description" class="form-control" value="{{ old('description') }}" placeholder="Contoh: Belanja bahan bunga, sb, rtech, listrik" required>
             </div>
             <div class="form-group">
+                <label class="form-label" for="payment_method">Metode Pembayaran *</label>
+                <select name="payment_method" id="payment_method" class="form-control" required>
+                    @foreach($paymentMethods as $pm)
+                        <option value="{{ $pm }}" {{ old('payment_method', 'Tunai') === $pm ? 'selected' : '' }}>
+                            {{ $pm === 'Tunai' ? 'Tunai (Cash — memotong laci)' : 'Transfer (Rekening bank)' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group">
                 <label class="form-label" for="amount">Nominal (Rp) *</label>
                 <input type="number" name="amount" id="amount" class="form-control tabular" min="1" value="{{ old('amount') }}" placeholder="50000" required data-rp-preview="expenseAmountRp">
                 <div class="rp-preview" id="expenseAmountRp"></div>
@@ -64,11 +74,17 @@
     <div class="card">
         <div class="card-head">
             <form action="{{ route('expenses.index') }}" method="GET" class="flex flex-wrap items-center gap-2" style="width:100%;">
-                <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" style="max-width:190px;" placeholder="Cari keterangan...">
-                <input type="date" name="date_from" value="{{ $dateFrom }}" class="form-control form-control-sm" style="max-width:150px;">
-                <input type="date" name="date_to" value="{{ $dateTo }}" class="form-control form-control-sm" style="max-width:150px;">
+                <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" style="max-width:170px;" placeholder="Cari keterangan...">
+                <select name="method" class="form-control form-control-sm" style="max-width:130px;">
+                    <option value="">Semua Metode</option>
+                    @foreach($paymentMethods as $pm)
+                        <option value="{{ $pm }}" {{ $method === $pm ? 'selected' : '' }}>{{ $pm }}</option>
+                    @endforeach
+                </select>
+                <input type="date" name="date_from" value="{{ $dateFrom }}" class="form-control form-control-sm" style="max-width:140px;">
+                <input type="date" name="date_to" value="{{ $dateTo }}" class="form-control form-control-sm" style="max-width:140px;">
                 <button type="submit" class="btn btn-dark btn-sm">Filter</button>
-                @if($search || $dateFrom || $dateTo)
+                @if($search || $dateFrom || $dateTo || $method)
                     <a href="{{ route('expenses.index') }}" class="btn btn-outline btn-sm">Reset</a>
                 @endif
             </form>
@@ -86,6 +102,7 @@
                         <tr>
                             <th>Tanggal</th>
                             <th>Keterangan</th>
+                            <th>Metode</th>
                             <th>Petugas</th>
                             <th class="text-right">Nominal</th>
                             <th class="text-right">Aksi</th>
@@ -96,6 +113,13 @@
                             <tr>
                                 <td class="tabular" style="white-space:nowrap;">{{ $expense->expense_date->format('d/m/Y') }}</td>
                                 <td>{{ $expense->description }}</td>
+                                <td>
+                                    @if(($expense->payment_method ?? 'Tunai') === 'Transfer')
+                                        <span class="badge badge-banner">Transfer</span>
+                                    @else
+                                        <span class="badge badge-dp">Tunai</span>
+                                    @endif
+                                </td>
                                 <td class="text-muted">{{ $expense->creator?->name ?? '-' }}</td>
                                 <td class="text-right fw-600 text-danger tabular" style="white-space:nowrap;">Rp {{ number_format($expense->amount, 0, ',', '.') }}</td>
                                 <td class="text-right">
